@@ -1,0 +1,22 @@
+name: Lint Code
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint Bash scripts with ShellCheck
+        run: shellcheck scripts/*.sh
+
+      - name: Lint Python code with Ruff
+        uses: astral-sh/ruff-action@v3
+        with:
+          src: telemetry/
