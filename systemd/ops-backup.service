@@ -1,0 +1,9 @@
+[Unit]
+Description=Linux Ops Sentinel Encrypted Daily Backup
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/ops-sentinel.env
+ExecStart=/home/testvm/scripts/backup.sh

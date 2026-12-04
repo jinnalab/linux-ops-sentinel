@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Linux Ops Sentinel Encrypted Backup Daily
+
+[Timer]
+OnCalendar=daily
+RandomizedDelaySec=15m
+Persistent=true
+Unit=ops-backup.service
+
+[Install]
+WantedBy=timers.target
