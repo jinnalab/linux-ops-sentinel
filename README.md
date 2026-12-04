@@ -50,13 +50,13 @@ linux-ops-sentinel/
 │   └── v1-manual/
 │       └── harden.sh                 # Part A: Idempotent OS hardening script
 ├── config/
-│   └── thresholds.yaml               # Part B: Resource, service, port & DNS/TLS rules
+│   └── thresholds.yaml               # Part B: Resource, service, port & DNS/TLS
 ├── telemetry/
-│   ├── setup.sh                      # Part B: Installs native Ubuntu Python packages
+│   ├── setup.sh                      # Part B: Installs native Ubuntu Python package
 │   └── health_check.py               # Part B: Telemetry, port audit & Telegram CLI
 ├── scripts/
 │   ├── backup.sh                     # Part C: AES-256 GPG backup & SFTP/FTP upload
-│   └── README.md                     # Part C: Detailed backup & restore documentation
+│   └── README.md                     # Part C: Detailed backup & restore docs
 └── systemd/
     ├── ops-sentinel.service          # Part B: Oneshot telemetry service
     ├── ops-sentinel.timer            # Part B: 5-minute recurring timer
