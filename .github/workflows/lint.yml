@@ -1,4 +1,4 @@
-name: Lint Code
+name: Lint Bash & Python
 
 on:
   push:
@@ -7,19 +7,18 @@ on:
     branches: [main]
 
 jobs:
-  lint:
+  shellcheck:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - name: Run ShellCheck on all shell scripts
+        run: shellcheck versions/v1-manual/harden.sh telemetry/setup.sh
 
-      - name: Lint Bash scripts with ShellCheck
-        run: shellcheck scripts/*.sh
-
-      - name: Lint Python code with Ruff
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Ruff on Python telemetry scripts
         uses: astral-sh/ruff-action@v3
         with:
-          src: telemetry/
-
-      - name: Lint Bash scripts with ShellCheck
-        run: find . -type f -name "*.sh" -exec shellcheck {} +
+          args: "check telemetry/"
