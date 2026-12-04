@@ -5,7 +5,7 @@ An idempotent Linux server hardening suite and Python telemetry/network audit CL
 ---
 
 ## Repository Structure
-
+```text
 linux-ops-sentinel/
 ├── .gitignore
 ├── .github/
