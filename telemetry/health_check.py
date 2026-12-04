@@ -9,7 +9,7 @@ import socket
 import ssl
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import psutil
@@ -120,14 +120,16 @@ def check_network(net_cfg: dict) -> tuple[dict, list[str]]:
 
     try:
         ctx = ssl.create_default_context()
-        with socket.create_connection((ssl_target, 443), timeout=5) as sock:
-            with ctx.wrap_socket(sock, server_hostname=ssl_target) as ssock:
-                cert = ssock.getpeercert()
+        with (
+            socket.create_connection((ssl_target, 443), timeout=5) as sock,
+            ctx.wrap_socket(sock, server_hostname=ssl_target) as ssock,
+        ):
+            cert = ssock.getpeercert()
         not_after = cert["notAfter"]
         expiry = datetime.strptime(not_after, "%b %d %H:%M:%S %Y %Z").replace(
-            tzinfo=timezone.utc
+            tzinfo=UTC
         )
-        days_left = (expiry - datetime.now(timezone.utc)).days
+        days_left = (expiry - datetime.now(UTC)).days
         result["ssl_days_left"] = days_left
         if days_left < ssl_min_days:
             alerts.append(
@@ -171,7 +173,7 @@ def main() -> int:
 
     alerts = res_alerts + svc_alerts + port_alerts + net_alerts
     report = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "hostname": socket.gethostname(),
         "status": "ALERT" if alerts else "OK",
         "resources": resources,
