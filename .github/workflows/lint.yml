@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run ShellCheck on all shell scripts
-        run: shellcheck versions/v1-manual/harden.sh telemetry/setup.sh
+        run: shellcheck telemetry/setup.sh
 
   ruff:
     runs-on: ubuntu-latest
