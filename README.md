@@ -44,24 +44,24 @@ linux-ops-sentinel/
 ├── .gitignore
 ├── .github/
 │   └── workflows/
-│       └── lint.yml                  # CI: ShellCheck (Bash) + Ruff (Python)
-├── README.md                         # Project overview & end-to-end guide
+│       └── lint.yml            # CI: ShellCheck + Ruff
+├── README.md                   # Project overview & setup guide
 ├── versions/
 │   └── v1-manual/
-│       └── harden.sh                 # Part A: Idempotent OS hardening script
+│       └── harden.sh           # Part A: OS hardening script
 ├── config/
-│   └── thresholds.yaml               # Part B: Resource, service, port & DNS/TLS
+│   └── thresholds.yaml         # Part B: Alerting & port rules
 ├── telemetry/
-│   ├── setup.sh                      # Part B: Installs native Ubuntu Python package
-│   └── health_check.py               # Part B: Telemetry, port audit & Telegram CLI
+│   ├── setup.sh                # Part B: Python dependency setup
+│   └── health_check.py         # Part B: Telemetry & Telegram CLI
 ├── scripts/
-│   ├── backup.sh                     # Part C: AES-256 GPG backup & SFTP/FTP upload
-│   └── README.md                     # Part C: Detailed backup & restore docs
+│   ├── backup.sh               # Part C: GPG backup & SFTP/FTP
+│   └── README.md               # Part C: Backup & restore docs
 └── systemd/
-    ├── ops-sentinel.service          # Part B: Oneshot telemetry service
-    ├── ops-sentinel.timer            # Part B: 5-minute recurring timer
-    ├── ops-backup.service            # Part C: Oneshot encrypted backup service
-    └── ops-backup.timer              # Part C: Daily persistent backup timer
+    ├── ops-sentinel.service    # Part B: Telemetry oneshot unit
+    ├── ops-sentinel.timer      # Part B: 5-minute timer
+    ├── ops-backup.service      # Part C: Backup oneshot unit
+    └── ops-backup.timer        # Part C: Daily persistent timer
 
 ```
 
