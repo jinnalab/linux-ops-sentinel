@@ -52,18 +52,7 @@ chmod 600 "${ENCRYPTED_PATH}"
 
 REMOTE_NAME="$(basename "${ENCRYPTED_PATH}")"
 
-# 3a. Upload encrypted archive to FTP backup server (if configured)
-if [[ -n "${FTP_HOST:-}" && -n "${FTP_USER:-}" && -n "${FTP_PASS:-}" ]]; then
-    FTP_PORT="${FTP_PORT:-21}"
-    echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Uploading ${REMOTE_NAME} to ftp://${FTP_HOST}:${FTP_PORT}..."
-    curl -fsS --ssl \
-        -T "${ENCRYPTED_PATH}" \
-        --user "${FTP_USER}:${FTP_PASS}" \
-        "ftp://${FTP_HOST}:${FTP_PORT}/${REMOTE_NAME}"
-    echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] FTP upload complete."
-fi
-
-# 3b. Upload encrypted archive to SFTP backup server (if configured)
+# 3. Upload encrypted archive to SFTP backup server (if configured)
 if [[ -n "${SFTP_HOST:-}" && -n "${SFTP_USER:-}" && -n "${SFTP_PASS:-}" ]]; then
     SFTP_PORT="${SFTP_PORT:-22}"
     echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Uploading ${REMOTE_NAME} to sftp://${SFTP_HOST}:${SFTP_PORT}..."
