@@ -15,8 +15,6 @@ from pathlib import Path
 import psutil
 import requests
 import yaml
-from pathlib import Path
-import yaml
 
 ALLOWED_CONFIG_DIRS = (
     Path(__file__).resolve().parent.parent,  # repo root (e.g. linux-ops-sentinel/)
