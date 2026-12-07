@@ -1,0 +1,10 @@
+[Unit]
+Description=Linux Ops Sentinel Health Check
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/ops-sentinel/.env
+ExecStart=/usr/bin/python3 /opt/ops-sentinel/health_check.py /etc/ops-sentinel/thresholds.yaml
+SuccessExitStatus=0 1

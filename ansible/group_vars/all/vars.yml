@@ -1,0 +1,14 @@
+---
+ssh_port: 2222
+server_timezone: Asia/Kolkata
+
+# Telemetry (Telegram Alerts)
+telegram_bot_token: "YOUR_TELEGRAM_BOT_TOKEN"
+telegram_chat_id: "YOUR_TELEGRAM_CHAT_ID"
+
+# Encrypted Offsite Backup (SFTP)
+sftp_host: "sftp.example.com"
+sftp_port: 22
+sftp_user: "YOUR_SFTP_USERNAME"
+sftp_pass: "YOUR_SFTP_PASSWORD"
+backup_passphrase: "CHANGE_ME_STRONG_PASSPHRASE"

@@ -1,0 +1,66 @@
+---
+- name: Set server timezone
+  community.general.timezone:
+    name: "{{ server_timezone }}"
+
+- name: Install security packages
+  ansible.builtin.apt:
+    name:
+      - ufw
+      - fail2ban
+      - unattended-upgrades
+    state: present
+    update_cache: true
+    lock_timeout: 120
+
+- name: Deploy SSH hardening drop-in
+  ansible.builtin.template:
+    src: 00-ops-sentinel.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-ops-sentinel.conf
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "/usr/sbin/sshd -t -f %s"
+  notify: Reload ssh socket
+
+- name: Rate-limit custom SSH port in UFW
+  community.general.ufw:
+    rule: limit
+    port: "{{ ssh_port }}"
+    proto: tcp
+
+- name: Enable UFW with default deny incoming
+  community.general.ufw:
+    state: enabled
+    policy: deny
+    direction: incoming
+
+- name: Deploy Fail2Ban SSH jail
+  ansible.builtin.template:
+    src: sshd.local.j2
+    dest: /etc/fail2ban/jail.d/sshd.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart fail2ban
+
+- name: Ensure Fail2Ban is enabled and running
+  ansible.builtin.systemd:
+    name: fail2ban
+    enabled: true
+    state: started
+
+- name: Deploy sysctl kernel network hardening
+  ansible.builtin.template:
+    src: 99-ops-sentinel.conf.j2
+    dest: /etc/sysctl.d/99-ops-sentinel.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload sysctl
+
+- name: Ensure unattended-upgrades is enabled
+  ansible.builtin.systemd:
+    name: unattended-upgrades
+    enabled: true
+    state: started

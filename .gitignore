@@ -1,0 +1,8 @@
+# Ansible secrets & temporary files
+.vault_pass
+*.retry
+**/*.env
+!**/example.env
+
+# Optional: keep your real inventory private and commit inventory.example.ini instead
+ansible/inventory/hosts.ini
