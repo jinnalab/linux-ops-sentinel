@@ -1,4 +1,4 @@
-name: Lint Bash & Python
+name: Lint & Validate
 
 on:
   push:
@@ -6,21 +6,67 @@ on:
       - main
       - "dev/**"
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   shellcheck:
+    name: ShellCheck (Bash)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - name: Run ShellCheck on all shell scripts
-        run: shellcheck telemetry/setup.sh scripts/versions/v1-manual/harden.sh scripts/backup.sh
+      - uses: actions/checkout@v4
+
+      - name: Run ShellCheck on all .sh scripts
+        run: |
+          find . -type f -name "*.sh" -print0 | xargs -0 -r shellcheck
 
   ruff:
+    name: Ruff (Python)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - name: Run Ruff on Python telemetry scripts
-        uses: astral-sh/ruff-action@v4.1.0
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
-          args: "check telemetry/"
+          python-version: "3.12"
+
+      - name: Install Ruff
+        run: pip install ruff
+
+      - name: Run Ruff check
+        run: ruff check .
+
+  ansible-lint:
+    name: Ansible Syntax & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ansible and ansible-lint
+        run: |
+          pip install ansible-core ansible-lint
+          ansible-galaxy collection install community.general ansible.posix
+
+      - name: Prepare example configs for CI
+        working-directory: ansible
+        run: |
+          if [ ! -f group_vars/all/vars.yml ] && [ -f group_vars/all/vars.example.yml ]; then
+            cp group_vars/all/vars.example.yml group_vars/all/vars.yml
+          fi
+          if [ ! -f inventory/hosts.ini ] && [ -f inventory/hosts.example.ini ]; then
+            cp inventory/hosts.example.ini inventory/hosts.ini
+          fi
+
+      - name: Ansible syntax check
+        working-directory: ansible
+        run: ansible-playbook site.yml -i localhost, --syntax-check
+
+      - name: Run ansible-lint
+        working-directory: ansible
+        run: ansible-lint site.yml roles/
