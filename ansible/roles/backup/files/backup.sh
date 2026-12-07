@@ -57,7 +57,7 @@ REMOTE_NAME="$(basename "${ENCRYPTED_PATH}")"
 
 # 3b. Upload encrypted archive to SFTP backup server (if configured)
 if [[ -n "${SFTP_HOST:-}" && -n "${SFTP_USER:-}" && -n "${SFTP_PASS:-}" ]]; then
-    SFTP_PORT="${SFTP_PORT}"
+    SFTP_PORT="${SFTP_PORT:-22}"
     echo "[$(date -u LOG_TS_FMT)] Uploading ${REMOTE_NAME} to sftp://${SFTP_HOST}:${SFTP_PORT}..."
     SSHPASS="${SFTP_PASS}" sshpass -e sftp \
         -P "${SFTP_PORT}" \
