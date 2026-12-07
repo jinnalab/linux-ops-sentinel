@@ -19,7 +19,10 @@ import yaml
 DEFAULT_CONFIG = Path("/etc/ops-sentinel/thresholds.yaml")
 LOG_FILE = Path("/var/log/ops-sentinel/health.json")
 ENV_FILE = Path("/etc/ops-sentinel.env")
-
+ALLOWED_CONFIG_DIRS = (
+    Path("/etc/ops-sentinel").resolve(),
+    Path.cwd().resolve(),
+)
 
 def load_env_file(env_path: Path) -> None:
     """Load KEY=VALUE pairs from /etc/ops-sentinel.env if not already in the environment."""
@@ -33,9 +36,14 @@ def load_env_file(env_path: Path) -> None:
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-def load_config(config_path: Path) -> dict:
-    with config_path.open("r", encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+def load_config(config_path: str) -> dict:
+    resolved = Path(config_path).resolve()
+    if not any(resolved.is_relative_to(base) for base in ALLOWED_CONFIG_DIRS):
+        raise ValueError(f"Config path must be inside {[str(d) for d in ALLOWED_CONFIG_DIRS]}")
+    if not resolved.is_file():
+        raise FileNotFoundError(f"Config file not found: {resolved}")
+    with resolved.open("r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
 def check_resources(thresholds: dict) -> tuple[dict, list[str]]:
