@@ -1,11 +1,6 @@
 ```markdown
 # Linux Ops Sentinel
 
-[![Lint & Validate](https://github.com/jinnalab/linux-ops-sentinel/actions/workflows/lint.yml/badge.svg)](https://github.com/jinnalab/linux-ops-sentinel/actions/workflows/lint.yml)
-![Ansible](https://img.shields.io/badge/Ansible-EE0000?style=flat&logo=ansible&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white)
-![Bash](https://img.shields.io/badge/Bash-4EAA25?style=flat&logo=gnubash&logoColor=white)
-
 **Linux Ops Sentinel** is an infrastructure automation and server operations stack built with **Ansible**, **Python**, and **Bash**. It takes a fresh Ubuntu server from baseline to production-ready with automated OS hardening, real-time telemetry and Telegram alerting, and encrypted offsite SFTP backups—all validated by a CI pipeline.
 
 ---
