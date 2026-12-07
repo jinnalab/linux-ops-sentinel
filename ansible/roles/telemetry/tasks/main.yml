@@ -17,7 +17,7 @@
   ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: '0755'
+    mode: '0750'
     owner: root
     group: root
   loop:
@@ -31,7 +31,7 @@
     dest: /opt/ops-sentinel/
     group: root
     owner: root
-    mode: '0755'
+    mode: '0750'
 
 - name: Copy thresholds.yaml to /etc/ops-sentinel/
   ansible.builtin.copy:
@@ -39,7 +39,7 @@
     dest: /etc/ops-sentinel/
     owner: root
     group: root
-    mode: '0644'
+    mode: '0640'
 
 
 - name: Env file creation
@@ -57,7 +57,7 @@
     dest: /etc/systemd/system/{{ item }}
     owner: root
     group: root
-    mode: '0644'
+    mode: '0640'
   notify: Reload systemd
   loop:
     - ops-sentinel.service
