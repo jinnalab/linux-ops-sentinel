@@ -17,7 +17,7 @@
   ansible.builtin.file:
     path: /opt/ops-sentinel/
     state: directory
-    mode: '0754'
+    mode: '0750'
     owner: root
     group: root
 
@@ -34,7 +34,7 @@
   ansible.builtin.file:
     path: /var/log/ops-sentinel/
     state: directory
-    mode: '0755'
+    mode: '0750'
     owner: root
     group: root
 
