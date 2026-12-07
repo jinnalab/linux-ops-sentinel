@@ -41,7 +41,7 @@
     dest: /etc/fail2ban/jail.d/sshd.local
     owner: root
     group: root
-    mode: "0644"
+    mode: "0640"
   notify: Restart fail2ban
 
 - name: Ensure Fail2Ban is enabled and running
@@ -56,7 +56,7 @@
     dest: /etc/sysctl.d/99-ops-sentinel.conf
     owner: root
     group: root
-    mode: "0644"
+    mode: "0640"
   notify: Reload sysctl
 
 - name: Ensure unattended-upgrades is enabled
