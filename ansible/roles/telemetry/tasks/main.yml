@@ -25,7 +25,7 @@
     - /var/log/ops-sentinel
     - /etc/ops-sentinel
 
-- name: copy health_check.py to opt/ops-sentinel
+- name: Copy health_check.py to opt/ops-sentinel
   ansible.builtin.copy:
     src: health_check.py
     dest: /opt/ops-sentinel/
@@ -33,7 +33,7 @@
     owner: root
     mode: '0755'
 
-- name: copy thresholds.yaml to /etc/ops-sentinel/
+- name: Copy thresholds.yaml to /etc/ops-sentinel/
   ansible.builtin.copy:
     src: thresholds.yaml
     dest: /etc/ops-sentinel/
@@ -42,7 +42,7 @@
     mode: '0644'
 
 
-- name: env file creation
+- name: Env file creation
   ansible.builtin.template:
     src: env.j2
     dest: /etc/ops-sentinel/.env
@@ -51,7 +51,7 @@
     mode: '0600'
   no_log: true
 
-- name: systemd service and timer file copy to /etc/systemd/system/
+- name: Systemd service and timer file copy to /etc/systemd/system/
   ansible.builtin.copy:
     src: "{{ item }}"
     dest: /etc/systemd/system/{{ item }}

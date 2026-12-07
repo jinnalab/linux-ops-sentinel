@@ -39,15 +39,16 @@
     group: root
 
 
-- name : copying backup.sh
+- name: Copying backup.sh
   ansible.builtin.copy:
     src: backup.sh
     dest: /opt/ops-sentinel/
     owner: root
     group: root
     mode: '0750'
-   
-- name: env file for backup file password
+
+
+- name: Env file for backup file password
   ansible.builtin.template:
     src: backup.env.j2
     dest: /etc/ops-sentinel/backup.env
