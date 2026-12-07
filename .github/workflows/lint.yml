@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install Ruff
-        run: pip install ruff
+        run: "pip install --only-binary :all: ruff"
 
       - name: Run Ruff check
         run: ruff check .
@@ -50,7 +50,7 @@ jobs:
 
       - name: Install Ansible and ansible-lint
         run: |
-          pip install ansible-core ansible-lint
+          pip install --only-binary :all: ansible-core ansible-lint
           ansible-galaxy collection install community.general ansible.posix
 
       - name: Prepare example configs for CI
