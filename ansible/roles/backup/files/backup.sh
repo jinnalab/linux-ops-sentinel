@@ -34,11 +34,11 @@ mkdir -p "${BACKUP_DIR}" "${APP_DIR}"
 chmod 700 "${BACKUP_DIR}"
 
 # 1. Create compressed archive
-echo "[$(date -u LOG_TS_FMT)] Creating archive ${ARCHIVE_PATH}..."
+echo "[$(date -u "${LOG_TS_FMT}")] Creating archive ${ARCHIVE_PATH}..."
 tar -czf "${ARCHIVE_PATH}" /etc "${APP_DIR}" 2>/dev/null || true
 
 # 2. Encrypt with GPG (AES-256) and delete plaintext tarball
-echo "[$(date -u LOG_TS_FMT)] Encrypting archive to ${ENCRYPTED_PATH}..."
+echo "[$(date -u "${LOG_TS_FMT}")] Encrypting archive to ${ENCRYPTED_PATH}..."
 printf '%s' "${BACKUP_PASSPHRASE}" | gpg \
     --batch \
     --yes \
@@ -58,7 +58,7 @@ REMOTE_NAME="$(basename "${ENCRYPTED_PATH}")"
 # 3b. Upload encrypted archive to SFTP backup server (if configured)
 if [[ -n "${SFTP_HOST:-}" && -n "${SFTP_USER:-}" && -n "${SFTP_PASS:-}" ]]; then
     SFTP_PORT="${SFTP_PORT:-22}"
-    echo "[$(date -u LOG_TS_FMT)] Uploading ${REMOTE_NAME} to sftp://${SFTP_HOST}:${SFTP_PORT}..."
+    echo "[$(date -u "${LOG_TS_FMT}")] Uploading ${REMOTE_NAME} to sftp://${SFTP_HOST}:${SFTP_PORT}..."
     SSHPASS="${SFTP_PASS}" sshpass -e sftp \
         -P "${SFTP_PORT}" \
         -o BatchMode=no \
@@ -67,11 +67,11 @@ if [[ -n "${SFTP_HOST:-}" && -n "${SFTP_USER:-}" && -n "${SFTP_PASS:-}" ]]; then
 put "${ENCRYPTED_PATH}" "${REMOTE_NAME}"
 bye
 EOF
-    echo "[$(date -u LOG_TS_FMT)] SFTP upload complete."
+    echo "[$(date -u "${LOG_TS_FMT}")] SFTP upload complete."
 fi
 
 # 4. Prune local encrypted backups older than 7 days
-echo "[$(date -u LOG_TS_FMT)] Pruning local backups older than 7 days..."
+echo "[$(date -u "${LOG_TS_FMT}")] Pruning local backups older than 7 days..."
 find "${BACKUP_DIR}" -maxdepth 1 -type f -name "*.tar.gz.gpg" -mtime +7 -delete
 
-echo "[$(date -u LOG_TS_FMT)] Backup complete: ${ENCRYPTED_PATH}"
+echo "[$(date -u "${LOG_TS_FMT}")] Backup complete: ${ENCRYPTED_PATH}"
