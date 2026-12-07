@@ -160,7 +160,7 @@ def send_telegram(bot_token: str, chat_id: str, report: dict) -> None:
     except requests.RequestException as exc:
         print(f"WARNING: Failed to send Telegram alert: {exc}", file=sys.stderr)
 
-
+# Main Function
 def main() -> int:
     load_env_file(ENV_FILE)
     config_path = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_CONFIG
