@@ -1,0 +1,15 @@
+thresholds:
+  cpu_percent: 80
+  memory_percent: 80
+  disk_percent: 85
+critical_services:
+  - ssh
+  - ufw
+  - fail2ban
+allowed_ports:
+  - 53
+  - 2222
+network:
+  dns_target: google.com
+  ssl_target: github.com
+  ssl_min_days: 14

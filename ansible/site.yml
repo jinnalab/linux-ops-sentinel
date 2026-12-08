@@ -1,0 +1,9 @@
+---
+- name: Harden and configure Linux Ops Sentinel nodes
+  hosts: sentinel_nodes
+  become: true
+
+  roles:
+    - hardening
+    - telemetry
+    - backup

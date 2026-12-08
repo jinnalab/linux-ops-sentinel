@@ -1,0 +1,67 @@
+---
+
+- name: Dependencies installing
+  ansible.builtin.apt:
+    name:
+      - gnupg
+      - openssh-client
+      - curl
+      - lftp
+      - sshpass
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 120
+
+- name: Directory checking
+  ansible.builtin.file:
+    path: /opt/ops-sentinel/
+    state: directory
+    mode: '0750'
+    owner: root
+    group: root
+
+
+- name: Directory creation
+  ansible.builtin.file:
+    path: /var/backups/ops-sentinel/
+    state: directory
+    mode: '0700'
+    owner: root
+    group: root
+
+- name: Log  directory creation
+  ansible.builtin.file:
+    path: /var/log/ops-sentinel/
+    state: directory
+    mode: '0750'
+    owner: root
+    group: root
+
+
+- name: Copying backup.sh
+  ansible.builtin.copy:
+    src: backup.sh
+    dest: /opt/ops-sentinel/
+    owner: root
+    group: root
+    mode: '0750'
+
+
+- name: Env file for backup file password
+  ansible.builtin.template:
+    src: backup.env.j2
+    dest: /etc/ops-sentinel/backup.env
+    owner: root
+    group: root
+    mode: '0600'
+  no_log: true
+
+- name: Schedule daily backup via cron
+  ansible.builtin.cron:
+    name: "Linux Ops Sentinel daily backup"
+    minute: "0"
+    hour: "2"
+    user: root
+    job: "/opt/ops-sentinel/backup.sh >> /var/log/ops-sentinel/backup.log 2>&1"
+    state: present

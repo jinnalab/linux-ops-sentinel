@@ -1,0 +1,71 @@
+---
+- name: Install dependencies
+  ansible.builtin.apt:
+    name:
+      - python3
+      - python3-psutil
+      - python3-yaml
+      - python3-requests
+      - python3-dotenv
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 120
+
+
+- name: Directories adding
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0750'
+    owner: root
+    group: root
+  loop:
+    - /opt/ops-sentinel
+    - /var/log/ops-sentinel
+    - /etc/ops-sentinel
+
+- name: Copy health_check.py to opt/ops-sentinel
+  ansible.builtin.copy:
+    src: health_check.py
+    dest: /opt/ops-sentinel/
+    group: root
+    owner: root
+    mode: '0750'
+
+- name: Copy thresholds.yaml to /etc/ops-sentinel/
+  ansible.builtin.copy:
+    src: thresholds.yaml
+    dest: /etc/ops-sentinel/
+    owner: root
+    group: root
+    mode: '0640'
+
+
+- name: Env file creation
+  ansible.builtin.template:
+    src: env.j2
+    dest: /etc/ops-sentinel/.env
+    owner: root
+    group: root
+    mode: '0600'
+  no_log: true
+
+- name: Systemd service and timer file copy to /etc/systemd/system/
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /etc/systemd/system/{{ item }}
+    owner: root
+    group: root
+    mode: '0640'
+  notify: Reload systemd
+  loop:
+    - ops-sentinel.service
+    - ops-sentinel.timer
+
+- name: Start ops-sentinel.timer
+  ansible.builtin.systemd:
+    name: ops-sentinel.timer
+    enabled: true
+    state: started
+    daemon_reload: true
