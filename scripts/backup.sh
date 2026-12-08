@@ -13,6 +13,12 @@ ARCHIVE_NAME="${HOSTNAME_SHORT}-backup-${TIMESTAMP}.tar.gz"
 ARCHIVE_PATH="${BACKUP_DIR}/${ARCHIVE_NAME}"
 ENCRYPTED_PATH="${ARCHIVE_PATH}.gpg"
 
+readonly DATE_FMT='+%Y-%m-%dT%H:%M:%SZ'
+
+log() {
+    echo "[$(date -u "${DATE_FMT}")] $*"
+}
+
 if [[ "${EUID}" -ne 0 ]]; then
     echo "ERROR: Run this script with sudo or as root." >&2
     exit 1
@@ -33,11 +39,11 @@ mkdir -p "${BACKUP_DIR}" "${APP_DIR}"
 chmod 700 "${BACKUP_DIR}"
 
 # 1. Create compressed archive
-echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Creating archive ${ARCHIVE_PATH}..."
+log "Creating archive ${ARCHIVE_PATH}..."
 tar -czf "${ARCHIVE_PATH}" /etc "${APP_DIR}" 2>/dev/null || true
 
 # 2. Encrypt with GPG (AES-256) and delete plaintext tarball
-echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Encrypting archive to ${ENCRYPTED_PATH}..."
+log "Encrypting archive to ${ENCRYPTED_PATH}..."
 printf '%s' "${BACKUP_PASSPHRASE}" | gpg \
     --batch \
     --yes \
@@ -52,21 +58,10 @@ chmod 600 "${ENCRYPTED_PATH}"
 
 REMOTE_NAME="$(basename "${ENCRYPTED_PATH}")"
 
-# 3a. Upload encrypted archive to FTP backup server (if configured)
-if [[ -n "${FTP_HOST:-}" && -n "${FTP_USER:-}" && -n "${FTP_PASS:-}" ]]; then
-    FTP_PORT="${FTP_PORT:-21}"
-    echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Uploading ${REMOTE_NAME} to ftp://${FTP_HOST}:${FTP_PORT}..."
-    curl -fsS --ssl \
-        -T "${ENCRYPTED_PATH}" \
-        --user "${FTP_USER}:${FTP_PASS}" \
-        "ftp://${FTP_HOST}:${FTP_PORT}/${REMOTE_NAME}"
-    echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] FTP upload complete."
-fi
-
-# 3b. Upload encrypted archive to SFTP backup server (if configured)
+# 3. Upload encrypted archive to SFTP backup server (if configured)
 if [[ -n "${SFTP_HOST:-}" && -n "${SFTP_USER:-}" && -n "${SFTP_PASS:-}" ]]; then
     SFTP_PORT="${SFTP_PORT:-22}"
-    echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Uploading ${REMOTE_NAME} to sftp://${SFTP_HOST}:${SFTP_PORT}..."
+    log "Uploading Remote Repo..."
     SSHPASS="${SFTP_PASS}" sshpass -e sftp \
         -P "${SFTP_PORT}" \
         -o BatchMode=no \
@@ -75,11 +70,11 @@ if [[ -n "${SFTP_HOST:-}" && -n "${SFTP_USER:-}" && -n "${SFTP_PASS:-}" ]]; then
 put "${ENCRYPTED_PATH}" "${REMOTE_NAME}"
 bye
 EOF
-    echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] SFTP upload complete."
+    log "SFTP upload complete."
 fi
 
 # 4. Prune local encrypted backups older than 7 days
-echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Pruning local backups older than 7 days..."
+log "Pruning local backups older than 7 days..."
 find "${BACKUP_DIR}" -maxdepth 1 -type f -name "*.tar.gz.gpg" -mtime +7 -delete
 
-echo "[$(date -u '+%Y-%m-%dT%H:%M:%SZ')] Backup complete: ${ENCRYPTED_PATH}"
+log "Backup complete: ${ENCRYPTED_PATH}"

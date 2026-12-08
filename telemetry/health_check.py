@@ -16,6 +16,11 @@ import psutil
 import requests
 import yaml
 
+ALLOWED_CONFIG_DIRS = (
+    Path(__file__).resolve().parent.parent,  # repo root (e.g. linux-ops-sentinel/)
+    Path("/etc/ops-sentinel"),
+)
+
 DEFAULT_CONFIG = Path("/home/testvm/config/thresholds.yaml")
 LOG_FILE = Path("/var/log/ops-sentinel/health.json")
 ENV_FILE = Path("/etc/ops-sentinel.env")
@@ -33,9 +38,14 @@ def load_env_file(env_path: Path) -> None:
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 
-def load_config(config_path: Path) -> dict:
-    with config_path.open("r", encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+def load_config(config_path: str) -> dict:
+    resolved = Path(config_path).resolve()
+    if not any(resolved.is_relative_to(base.resolve()) for base in ALLOWED_CONFIG_DIRS):
+        raise ValueError(f"Config path outside allowed directories: {resolved}")
+    if not resolved.is_file():
+        raise FileNotFoundError(f"Config file not found: {resolved}")
+    with resolved.open("r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
 
 
 def check_resources(thresholds: dict) -> tuple[dict, list[str]]:
